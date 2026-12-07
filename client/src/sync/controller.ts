@@ -67,13 +67,14 @@ class SyncController {
         try {
             while (true) {
                 const rows = await db.outbox.where('status').equals('queued').toArray();
-                rows.sort((a, b) => a.clientSeq - b.clientSeq);
+                rows.sort((a, b) => a.createdAt - b.createdAt || a.clientSeq - b.clientSeq);
                 if (!rows.length) break;
                 const row = rows[0];
                 await db.outbox.update(row.patchId, { status: 'inflight' });
                 const baseVersion = useStore.getState().runtime.lastAckedVersion;
                 const patch: StatePatch = { ...row.patch, baseVersion };
                 const ack: PatchAck = await new Promise((res) => this.socket!.emit('state:patch', patch, res));
+                console.log('[sync]', { seq: row.clientSeq, status: ack.status, version: 'version' in ack ? ack.version : null });
                 if (ack.status === 'applied' || ack.status === 'duplicate') {
                     await db.outbox.delete(row.patchId);
                     const rt = useStore.getState().runtime;

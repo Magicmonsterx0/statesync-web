@@ -34,7 +34,7 @@ export function useBoot() {
                 updateRuntime({ syncStatus: 'HYDRATING', deviceId, deviceName, sessionId });
 
                 const hydrated = await api.getState(sessionId, token);
-                useStore.getState().applyRemote(() => hydrated.state);
+                useStore.getState().applyRemote(hydrated.state);
 
                 updateRuntime({
                     hydrated: true, version: hydrated.version, lastAckedVersion: hydrated.version,
@@ -46,7 +46,12 @@ export function useBoot() {
                 await db.deviceMeta.put({ sessionId, deviceId, deviceName, lastAckedVersion: hydrated.version, updatedAt: Date.now() });
 
                 const outbox = await db.outbox.where('sessionId').equals(sessionId).toArray();
+                outbox.sort((a, b) => a.createdAt - b.createdAt || a.clientSeq - b.clientSeq);
+
                 for (const row of outbox) {
+                    if (row.status === 'inflight') {
+                        await db.outbox.update(row.patchId, { status: 'queued' });
+                    }
                     useStore.getState().applyRemote((s) => {
                         for (const op of row.patch.ops) {
                             if (op.op === 'set') setPath(s, op.path, op.value);
@@ -54,6 +59,7 @@ export function useBoot() {
                         }
                     });
                 }
+                updateRuntime({ outboxDepth: outbox.length });
 
                 controller.connect(sessionId, token, deviceId, deviceName);
             } catch (e) {
