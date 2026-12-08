@@ -6,6 +6,8 @@ StateSync Web keeps complex multi-step workspace state—drafts, widgets, formul
 
 ---
 
+Live link: https://client-dusky-two-87.vercel.app
+
 ## Core Capabilities
 
 * **Zero-Save Operational Sync:** Every local edit mutates an optimistic Zustand store and emits minimal JSON path diffs (`set` / `del`) against a versioned operational state schema.
