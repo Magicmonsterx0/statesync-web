@@ -25,6 +25,7 @@ export interface Runtime {
     sessionId: string;
     hydrated: boolean;
     outboxDepth: number;
+    staleSession: { lastActiveAt: number } | null;
     lastError: string | null;
     log: string[];
 }
@@ -67,6 +68,7 @@ export const useStore = create<Store>((set) => ({
         sessionId: '',
         hydrated: false,
         outboxDepth: 0,
+        staleSession: null,
         lastError: null,
         log: [],
     },
