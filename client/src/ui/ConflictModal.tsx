@@ -18,7 +18,7 @@ export function ConflictModal() {
 
     async function apply() {
         const resolution = conflict!.conflicts.map((c) => ({ path: c.path, choice: choices[c.path] || 'server' }));
-        await controller.resolve(conflict!.conflictId, resolution);
+        await controller.resolve(conflict!.conflictId, conflict!.patchId, resolution);
     }
 
     return (
