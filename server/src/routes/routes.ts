@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { SessionState } from './models/SessionState';
-import { PatchLog } from './models/patchLog';
-import { Conflict } from './models/conflict';
-import { applyPatch } from './sync/applyPatch';
-import { resolveConflict } from './sync/resolveConflict';
-import { requireAuth, signToken } from './auth';
+import { SessionState } from '../models/SessionState';
+import { PatchLog } from '../models/patchLog';
+import { Conflict } from '../models/conflict';
+import { applyPatch } from '../sync/applyPatch';
+import { resolveConflict } from '../sync/resolveConflict';
+import { requireAuth, signToken } from '../auth';
 import { newId, seedState } from '@statesync/shared';
 
 export const routes = Router();

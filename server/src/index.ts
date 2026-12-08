@@ -9,8 +9,8 @@ import { PatchLog } from './models/patchLog';
 import { Conflict } from './models/conflict';
 import { applyPatch } from './sync/applyPatch';
 import { resolveConflict } from './sync/resolveConflict';
-import { routes } from './routes';
-import { registerSocket } from './socket';
+import { routes } from './routes/routes';
+import { registerSocket } from './socket/socket';
 
 async function main() {
     await mongoose.connect(env.mongoUri);
